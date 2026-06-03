@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Модели | Сталинградская битва</title>
+    
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.1.1/model-viewer.min.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #212529; 
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Helvetica, sans-serif;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .back-to-home {
+            color: #fff; text-decoration: none; font-weight: 900;
+            letter-spacing: 2px; font-size: 1.2rem; transition: color 0.3s;
+        }
+        .back-to-home:hover { color: #c9a05b; }
+        .nav-links { display: flex; gap: 30px; font-size: 0.9rem; font-weight: bold; }
+        .nav-links a { color: #ccc; text-decoration: none; transition: color 0.3s; cursor: pointer; }
+        .nav-links a:hover, .nav-links a.active { color: #c9a05b; }
+
+        .layout-wrapper {
+            max-width: 1600px; margin: 40px auto; padding: 0 5%;
+            display: grid; grid-template-columns: 280px 1fr 380px; gap: 30px; align-items: start;
+        }
+        .models-sidebar {
+            display: flex; flex-direction: column; gap: 10px;
+            max-height: 70vh; overflow-y: auto; padding-right: 10px;
+        }
+        .models-sidebar::-webkit-scrollbar { width: 6px; }
+        .models-sidebar::-webkit-scrollbar-track { background: transparent; }
+        .models-sidebar::-webkit-scrollbar-thumb { background: #444; border-radius: 4px; }
+
+        .sidebar-category {
+            font-size: 0.8rem; color: #888; font-weight: bold; text-transform: uppercase;
+            letter-spacing: 2px; margin-top: 15px; margin-bottom: 5px; padding-left: 5px;
+        }
+        .sidebar-category:first-child { margin-top: 0; }
+
+        .model-btn {
+            background-color: #1a1d20; color: #ccc; border: 1px solid rgba(255,255,255,0.05);
+            padding: 12px 15px; border-radius: 8px; font-size: 0.95rem; font-weight: bold;
+            text-align: left; cursor: pointer; transition: all 0.2s ease;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .model-btn:hover { background-color: #2a2d30; color: #fff; transform: translateX(5px); }
+        .model-btn.active {
+            background-color: #c9a05b; color: #111; border-color: #c9a05b;
+            box-shadow: 0 4px 15px rgba(201, 160, 91, 0.4); transform: translateX(10px);
+        }
+        .model-btn.active::after { content: '►'; font-size: 0.8rem; }
+
+        .viewer-wrapper { width: 100%; display: flex; flex-direction: column; }
+        model-viewer {
+            width: 100%; height: 70vh; background-color: #1a1d20; border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.05); box-shadow: 0 20px 50px rgba(0,0,0,0.5); outline: none;
+        }
+        .interaction-hint { text-align: center; color: #888; font-size: 0.85rem; margin-top: 15px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .model-info {
+            background: #1a1d20; padding: 30px; border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.05); box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-height: 70vh; overflow-y: auto;
+        }
+        .model-tag { color: #c9a05b; font-size: 0.8rem; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; display: inline-block; }
+        .model-title { font-size: 2rem; font-weight: 800; margin-bottom: 20px; line-height: 1.1; }
+        .model-desc { color: #a0a0a0; font-size: 0.95rem; line-height: 1.6; margin-bottom: 30px; text-align: justify; }
+        
+        .specs-list { list-style: none; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; }
+        .specs-list li { display: flex; flex-direction: column; margin-bottom: 15px; font-size: 0.95rem; }
+        .specs-list span:first-child { color: #888; font-weight: bold; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; margin-bottom: 2px; }
+        .specs-list span:last-child { font-weight: bold; color: #fff; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="index.html" class="back-to-home">← НА ГЛАВНУЮ</a>
+        <div class="nav-links">
+            <a href="index.html#materials">📑 Разделы</a>
+            <a href="map.html">🗺️ Карты</a>
+            <a href="#" class="active">🧊 3D Модели</a>
+        </div>
+    </header>
+
+    <main class="layout-wrapper">
+        
+        <aside class="models-sidebar">
+            <div class="sidebar-category">Танки и САУ</div>
+            <button class="model-btn active" onclick="loadModel('t34', this)">Т-34 (1941)</button>
+            <button class="model-btn" onclick="loadModel('kv1', this)">КВ-1</button>
+
+            <div class="sidebar-category">Авиация</div>
+            <button class="model-btn" onclick="loadModel('il2', this)">Штурмовик Ил-2</button>
+
+            <div class="sidebar-category">Стрелковое оружие</div>
+            <button class="model-btn" onclick="loadModel('ppsh', this)">ППШ-41</button>
+        </aside>
+
+        <div class="viewer-wrapper">
+            <model-viewer 
+                id="main-viewer"
+                src="https://modelviewer.dev/shared-assets/models/glTF-Sample-Assets/Models/T-34/glTF-Binary/T-34.glb" 
+                alt="3D модель" 
+                auto-rotate 
+                camera-controls 
+                shadow-intensity="1"
+                environment-image="neutral"
+                exposure="1.2">
+            </model-viewer>
+            <div class="interaction-hint">Зажмите левую кнопку мыши для вращения. Колесико — для масштаба.</div>
+        </div>
+
+        <aside class="model-info">
+            <span class="model-tag" id="info-tag">Бронетехника СССР</span>
+            <h1 class="model-title" id="info-title">Т-34 (Обр. 1941)</h1>
+            <p class="model-desc" id="info-desc">
+                Легендарный советский средний танк, сыгравший ключевую роль в Сталинградской битве. Благодаря своей маневренности, наклонной броне и мощному орудию, Т-34 стал неприятным сюрпризом для вермахта. Осенью 1942 года эти танки выходили в бой прямо из цехов Сталинградского тракторного завода (СТЗ), зачастую даже не успев получить покраску.
+            </p>
+            
+            <ul class="specs-list" id="info-specs">
+                <li><span>Боевая масса</span> <span>26.5 тонн</span></li>
+                <li><span>Экипаж</span> <span>4 человека</span></li>
+                <li><span>Главное орудие</span> <span>76-мм пушка Ф-34</span></li>
+                <li><span>Броня (Лоб)</span> <span>45 мм (под углом 60°)</span></li>
+                <li><span>Двигатель</span> <span>Дизель В-2 (500 л.с.)</span></li>
+            </ul>
+        </aside>
+
+    </main>
+
+    <script>
+        // Облачная база данных ссылок — теперь файлы весят 0 байт на твоем хостинге!
+        const dbData = {
+            t34: {
+                src: "https://modelviewer.dev/shared-assets/models/glTF-Sample-Assets/Models/T-34/glTF-Binary/T-34.glb", 
+                tag: "Бронетехника СССР", title: "Т-34 (Обр. 1941)",
+                desc: "Легендарный советский средний танк, сыгравший ключевую роль в Сталинградской битве. Благодаря своей маневренности, наклонной броне и мощному орудию, Т-34 стал неприятным сюрпризом для вермахта. Осенью 1942 года эти танки выходили в бой прямо из цехов Сталинградского тракторного завода (СТЗ).",
+                specs: [["Боевая масса", "26.5 тонн"], ["Экипаж", "4 человека"], ["Главное орудие", "76-мм пушка Ф-34"], ["Броня (Лоб)", "45 мм (под углом 60°)"]]
+            },
+            kv1: {
+                src: "https://modelviewer.dev/shared-assets/models/glTF-Sample-Assets/Models/KV-1/glTF-Binary/KV-1.glb", 
+                tag: "Бронетехника СССР", title: "Тяжелый танк КВ-1",
+                desc: "Советский тяжёлый танк, отличавшийся невероятной броней, которую на начальном этапе войны не пробивала почти ни одна немецкая противотанковая пушка. В руинах Сталинграда использовался как подвижной дот.",
+                specs: [["Боевая масса", "47 тонн"], ["Экипаж", "5 человек"], ["Главное орудие", "76-мм пушка ЗИС-5"], ["Броня (Лоб)", "до 75 мм"]]
+            },
+            il2: {
+                src: "https://modelviewer.dev/shared-assets/models/glTF-Sample-Assets/Models/Il-2/glTF-Binary/Il-2.glb", 
+                tag: "Авиация СССР", title: "Штурмовик Ил-2",
+                desc: "Самый массовый боевой самолёт в истории, прозванный немцами «Черная смерть». Сыграл абсолютно решающую роль во время проведения операции «Уран», уничтожая колонны немецкой бронетехники.",
+                specs: [["Макс. скорость", "414 км/ч"], ["Экипаж", "2 человека"], ["Вооружение", "2× 23-мм пушки, бомбы до 600 кг"]]
+            },
+            ppsh: {
+                src: "https://modelviewer.dev/shared-assets/models/glTF-Sample-Assets/Models/PPSh-41/glTF-Binary/PPSh-41.glb", 
+                tag: "Стрелковое оружие", title: "ППШ-41",
+                desc: "Пистолет-пулемёт Шпагина — настоящий символ советского солдата-освободителя. Барабанный магазин на 71 патрон и плотность огня давали красноармейцам подавляющее преимущество в ближних городских боях.",
+                specs: [["Калибр", "7.62×25 мм ТТ"], ["Емкость магазина", "71 патрон"], ["Темп стрельбы", "900 выстр/мин"]]
+            }
+        };
+
+        const viewer = document.getElementById('main-viewer');
+        const infoTag = document.getElementById('info-tag');
+        const infoTitle = document.getElementById('info-title');
+        const infoDesc = document.getElementById('info-desc');
+        const infoSpecs = document.getElementById('info-specs');
+
+        function loadModel(modelId, btnElement) {
+            const buttons = document.querySelectorAll('.model-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+
+            const data = dbData[modelId];
+            viewer.src = data.src; 
+            infoTag.innerText = data.tag;
+            infoTitle.innerText = data.title;
+            infoDesc.innerText = data.desc;
+            
+            let specsHtml = '';
+            data.specs.forEach(spec => {
+                specsHtml += `<li><span>${spec[0]}</span> <span>${spec[1]}</span></li>`;
+            });
+            infoSpecs.innerHTML = specsHtml;
+        }
+    </script>
+</body>
+</html>
